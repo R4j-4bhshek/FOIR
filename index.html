@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOIR Analytical Assessment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+    <div id="input-screen">
+        <div class="brand-header">
+            <div class="brand-title">FOIR Analytical Assessment</div>
+            <div class="fortuna-wave"></div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Income & Tax Details</div>
+            <div class="field-row">
+                <div><label>Monthly Gross Pay</label><input type="number" id="grossPay" placeholder="0" oninput="runLogic()"></div>
+                <div><label>Estimated Monthly Tax</label><input type="number" id="monthlyTax" readonly class="readonly-input"></div>
+            </div>
+            <label>Additional Income Sources</label>
+            <div id="otherIncList"></div>
+            <button class="btn btn-add" onclick="addDynamic('otherIncList')">+ Add Income Source</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Standard Deductions</div>
+            <div class="field-row">
+                <div><label>Provident Fund (PF) contribution</label><input type="number" id="pf" placeholder="0" oninput="runLogic()"></div>
+                <div><label>Professional Tax</label><input type="number" id="pt" placeholder="0" oninput="runLogic()"></div>
+            </div>
+            <label>Additional Deductions</label>
+            <div id="deductList"></div>
+            <button class="btn btn-add" onclick="addDynamic('deductList')">+ Add Deduction</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Eligibility Criteria</div>
+            <div class="field-row">
+                <div><label>FOIR Ratio (%)</label><input type="number" id="foirPct" placeholder="0" oninput="runLogic()"></div>
+                <div><label>Interest Rate (%)</label><input type="number" id="roi" value="9" step="0.1" oninput="runLogic()"></div>
+                <div><label>Tenure (Years)</label><input type="number" id="tenure" value="15" oninput="runLogic()"></div>
+            </div>
+            <label>Existing Monthly Obligations (EMIs)</label>
+            <div id="emiList"></div>
+            <button class="btn btn-add" onclick="addDynamic('emiList')">+ Add Existing EMI</button>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="showResults()">Generate Assessment Report →</button>
+        </div>
+    </div>
+
+    <div id="output-screen" class="hide">
+        <div class="brand-header">
+            <div class="brand-title">Analytical Assessment Report</div>
+            <div class="fortuna-wave"></div>
+            <div class="report-meta">Assessment Date: <span id="curDate"></span></div>
+        </div>
+
+        <div class="results-grid">
+            <div class="table-container"><div class="table-title">Table 1: Monthly Income</div><table class="data-table" id="t1"></table></div>
+            <div class="table-container"><div class="table-title">Table 2: Monthly Deductions</div><table class="data-table" id="t2"></table></div>
+            <div class="table-container full-width net-box">
+                <div class="section-title">Table 3: Considered Net Income</div>
+                <span id="t3_val">₹0</span>
+            </div>
+            <div class="table-container"><div class="table-title">Table 4: FOIR & EMI Allocation</div><table class="data-table" id="t4"></table></div>
+            <div class="table-container"><div class="table-title">Table 5: Final Loan Eligibility</div><table class="data-table" id="t5"></table></div>
+        </div>
+
+        <div class="action-bar-right">
+            <button class="btn btn-secondary" onclick="toggleScreen()">← Edit Inputs</button>
+            <button class="btn btn-primary" onclick="downloadExcel()">Export Assessment (XLS)</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
