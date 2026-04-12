@@ -4,9 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FOIR Analytical Assessment</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --federal-blue: #185FA5;
+            --golden-glow: #FFD700;
+            --soft-sand: #F5F2ED;
+            --text-dark: #1E293B;
+            --text-sub: #64748B;
+            --border: #CBD5E1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--soft-sand); color: var(--text-dark); padding: 40px; }
+        .app { max-width: 1000px; margin: 0 auto; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+
+        .brand-header { margin-bottom: 30px; }
+        .brand-title { font-size: 28px; font-weight: 800; color: var(--federal-blue); letter-spacing: -0.5px; }
+        .fortuna-wave { width: 120px; height: 4px; background: var(--golden-glow); margin-top: 5px; border-radius: 2px; }
+        
+        .section { margin-bottom: 25px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; }
+        .section-title { font-size: 12px; font-weight: 700; color: var(--federal-blue); text-transform: uppercase; margin-bottom: 15px; }
+        .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-sub); }
+        input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; outline: none; font-size: 14px; background: white; }
+        input:focus { border-color: var(--federal-blue); }
+        input:disabled { background: #e9ecef; cursor: not-allowed; }
+        
+        .list-item { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 8px; margin-bottom: 8px; }
+        .btn { padding: 10px 20px; border-radius: 6px; cursor: pointer; border: none; font-weight: 700; font-size: 13px; transition: 0.2s; }
+        .btn-primary { background: var(--federal-blue); color: white; }
+        .btn-add { background: transparent; border: 1px dashed var(--federal-blue); color: var(--federal-blue); width: 100%; margin-top: 10px; }
+
+        .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+        .table-container { background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+        .table-title { font-weight: 700; color: var(--federal-blue); margin-bottom: 15px; border-bottom: 2px solid var(--soft-sand); padding-bottom: 8px; font-size: 14px; }
+        
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .data-table td { padding: 8px 0; }
+        .data-table td:last-child { text-align: right; font-weight: 700; }
+        .highlight-row { border-top: 1px solid var(--border); color: var(--federal-blue); }
+        
+        .net-box { text-align: center; padding: 25px; background: var(--soft-sand); border: 2px solid var(--golden-glow); }
+        .net-box span { font-size: 32px; font-weight: 800; color: var(--federal-blue); }
+
+        .bonus-pathway { background: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 10px; border: 1px solid var(--border); }
+        .hide { display: none; }
+    </style>
 </head>
 <body>
 
@@ -21,17 +67,64 @@
             <div class="section-title">Income & Tax Details</div>
             <div class="field-row">
                 <div><label>Monthly Gross Pay</label><input type="number" id="grossPay" placeholder="0" oninput="runLogic()"></div>
-                <div><label>Estimated Monthly Tax</label><input type="number" id="monthlyTax" readonly class="readonly-input"></div>
+                <div><label>Estimated Monthly Tax</label><input type="number" id="monthlyTax" readonly style="background:#f8f9fa"></div>
             </div>
-            <label>Additional Income Sources</label>
+            <label>Other Monthly Income</label>
             <div id="otherIncList"></div>
-            <button class="btn btn-add" onclick="addDynamic('otherIncList')">+ Add Income Source</button>
+            <button class="btn btn-add" onclick="addDynamic('otherIncList')">+ Add General Income</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Rental Income (80% Consideration)</div>
+            <div id="rentList"></div>
+            <button class="btn btn-add" onclick="addDynamic('rentList', 'Rental Property')">+ Add Rental Income</button>
+    
+            <div id="rental-calc-display" style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed var(--border);">
+                <div style="font-size: 14px; font-weight: 700; color: var(--federal-blue);">
+                    Total Considered Rent: <span id="realtime-rent-val">₹0</span>
+                </div>
+                <p style="font-size: 9px; color: var(--text-sub); margin-top: 2px;">
+                    *80% of actual rent is considered; 20% is deducted for property maintenance and statutory outflows as per Federal Bank norms.
+                </p>
+            </div>
+        </div>  
+
+        <div class="section">
+            <div class="section-title">Bonus Assessment</div>
+            <div class="field-row">
+                <div>
+                    <label>Latest Bonus Amount</label>
+                    <input type="number" id="latestBonus" value="0" oninput="runLogic()">
+                </div>
+                <div>
+                    <label>Frequency</label>
+                    <select id="bonusFreq" onchange="runLogic()">
+                        <option value="12">Annual</option>
+                        <option value="6">Half-Yearly</option>
+                        <option value="3">Quarterly</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Previous Year Bonus</label>
+                    <input type="number" id="prevBonus" value="0" oninput="runLogic()">
+                </div>
+            </div>
+            
+            <div class="bonus-pathway">
+                <label>Manual Pathway Override (Inactivates Prev. Year Input)</label>
+                <select id="manualBonusPath" onchange="handleBonusPathChange()">
+                    <option value="auto">Automatic (Based on Comparison)</option>
+                    <option value="path1">Path I: Improved (75% Considered)</option>
+                    <option value="path2">Path II: Stable/Minor Drop (50% Considered)</option>
+                    <option value="path3">Path III: Deteriorated >25% (Not Considered)</option>
+                </select>
+            </div>
         </div>
 
         <div class="section">
             <div class="section-title">Standard Deductions</div>
             <div class="field-row">
-                <div><label>Provident Fund (PF) contribution</label><input type="number" id="pf" placeholder="0" oninput="runLogic()"></div>
+                <div><label>Provident Fund (PF)</label><input type="number" id="pf" placeholder="0" oninput="runLogic()"></div>
                 <div><label>Professional Tax</label><input type="number" id="pt" placeholder="0" oninput="runLogic()"></div>
             </div>
             <label>Additional Deductions</label>
@@ -51,8 +144,9 @@
             <button class="btn btn-add" onclick="addDynamic('emiList')">+ Add Existing EMI</button>
         </div>
 
-        <div class="action-bar">
-            <button class="btn btn-primary" onclick="showResults()">Generate Assessment Report →</button>
+        <div style="text-align:right"><button class="btn btn-primary" onclick="showResults()">Generate Assessment Report →</button></div>
+        <div style="margin-top: 20px; font-size: 11px; color: var(--text-sub); border-top: 1px solid var(--border); padding-top: 10px;">
+            NOTE: The FOIR calculation is based on the calculative algorithm used at FEDERAL BANK but is NOT an official website/ channel in any way or capacity . Built by Raj Abhishek Pandey to simplify FOIR calculation. For any suggestion for improvement you can use 27453 to search for me in employee search and let me know.
         </div>
     </div>
 
@@ -67,16 +161,52 @@
             <div class="table-container"><div class="table-title">Table 1: Monthly Income</div><table class="data-table" id="t1"></table></div>
             <div class="table-container"><div class="table-title">Table 2: Monthly Deductions</div><table class="data-table" id="t2"></table></div>
             <div class="table-container full-width net-box">
-                <div class="section-title">Table 3: Considered Net Income</div>
+                <div class="section-title" style="margin-bottom:5px">Table 3: Considered Net Income</div>
                 <span id="t3_val">₹0</span>
             </div>
             <div class="table-container"><div class="table-title">Table 4: FOIR & EMI Allocation</div><table class="data-table" id="t4"></table></div>
             <div class="table-container"><div class="table-title">Table 5: Final Loan Eligibility</div><table class="data-table" id="t5"></table></div>
         </div>
+        
+        
 
-        <div class="action-bar-right">
-            <button class="btn btn-secondary" onclick="toggleScreen()">← Edit Inputs</button>
+        <div class="table-container full-width">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <div class="table-title" style="margin-bottom:0; border:none;">Table 6: Loan/EMI Calculation</div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; cursor:pointer;">
+            <input type="checkbox" id="includeTable6"> Include in Excel Export
+        </label>
+    </div>
+    <div class="field-row" style="background: var(--soft-sand); padding: 15px; border-radius: 8px;">
+        <div><label><input type="radio" name="solveFor" value="p" onchange="updateSolverUI()"> Loan Amount</label><input type="number" id="solvP" oninput="solveEMI()"></div>
+        <div><label><input type="radio" name="solveFor" value="r" onchange="updateSolverUI()"> ROI (%)</label><input type="number" id="solvR" oninput="solveEMI()"></div>
+        <div><label><input type="radio" name="solveFor" value="n" onchange="updateSolverUI()"> Months</label><input type="number" id="solvN" oninput="solveEMI()"></div>
+        <div><label><input type="radio" name="solveFor" value="e" checked onchange="updateSolverUI()"> EMI</label><input type="number" id="solvE" oninput="solveEMI()"></div>
+    </div>
+    
+    <div style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+        <div style="background: white; padding: 10px; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+            <div class="section-title" style="font-size: 10px; margin-bottom: 2px;">Projected FOIR</div>
+            <span id="solvFOIR" style="font-size: 20px; font-weight: 800; color: var(--federal-blue);">0%</span>
+        </div>
+        <div style="background: #f0fdf4; padding: 10px; border: 1px solid #bbf7d0; border-radius: 8px; text-align: center;">
+            <div class="section-title" style="font-size: 10px; margin-bottom: 2px; color: #166534;">Final Take-Home</div>
+            <span id="solvTakeHome" style="font-size: 20px; font-weight: 800; color: #166534;">₹0</span>
+        </div>
+        <div style="display: flex; align-items: stretch;">
+            <button class="btn" style="background: #cbd5e1; width: 100%;" onclick="clearTable6()">Clear Table 6</button>
+        </div>
+    </div>
+</div>
+
+
+
+        <div style="margin-top: 30px; text-align: right; display: flex; justify-content: flex-end; gap:10px;">
+            <button class="btn" style="background:var(--soft-sand)" onclick="toggleScreen()">← Edit Inputs</button>
             <button class="btn btn-primary" onclick="downloadExcel()">Export Assessment (XLS)</button>
+        </div>
+        <div style="margin-top: 20px; font-size: 11px; color: var(--text-sub); border-top: 1px solid var(--border); padding-top: 10px;">
+            NOTE: The FOIR calculation is based on the calculative algorithm used at FEDERAL BANK but is NOT an official website/ channel in any way or capacity . Built by Raj Abhishek Pandey to simplify FOIR calculation. For any suggestion for improvement you can use 27453 to search for me in employee search and let me know.
         </div>
     </div>
 </div>
