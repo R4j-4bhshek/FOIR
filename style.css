@@ -47,7 +47,7 @@ body {
     margin-top: 5px;
     border-radius: 2px;
 }
-
+/*1*/
 .report-meta {
     margin-top: 10px;
     font-size: 14px;
@@ -84,7 +84,7 @@ label {
     color: var(--text-sub);
 }
 
-input {
+input, select{
     width: 100%;
     padding: 10px;
     border: 1px solid var(--border);
@@ -92,12 +92,18 @@ input {
     outline: none;
     font-size: 14px;
     font-family: 'Roboto', sans-serif;
+    background: white;
 }
 
 input:focus {
     border-color: var(--federal-blue);
 }
 
+input:disabled { 
+    background: #e9ecef; 
+    cursor: not-allowed; 
+}
+/*2*/
 .readonly-input {
     background: #f8f9fa;
 }
@@ -137,11 +143,11 @@ input:focus {
     width: 100%;
     margin-top: 10px;
 }
-
+/*3*/
 .action-bar {
     text-align: right;
 }
-
+/*4*/
 .action-bar-right {
     margin-top: 30px;
     display: flex;
@@ -210,6 +216,29 @@ input:focus {
     color: var(--federal-blue);
 }
 
+.bonus-pathway { 
+    background: #f8fafc; 
+    padding: 15px; 
+    border-radius: 8px; 
+    margin-top: 10px; 
+    border: 1px solid var(--border); 
+}
+
 .hide {
     display: none;
+}
+
+.disclaimer-note {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-left: 5px solid #0056b3; /* Uses a professional Federal Bank-style blue */
+    font-size: 0.9rem;
+    color: #555;
+    line-height: 1.6;
+    border-radius: 4px;
+}
+
+.disclaimer-note strong {
+    color: #333;
 }
